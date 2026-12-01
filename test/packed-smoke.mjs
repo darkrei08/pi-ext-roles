@@ -13,7 +13,7 @@ try {
  assert.equal(manifest.dependencies['pi-extensible-workflows'],undefined);
  const packedResult=JSON.parse(execFileSync('npm',['pack','--ignore-scripts','--json','--pack-destination',dir],{cwd:root,encoding:'utf8'}));
  const packed=Array.isArray(packedResult) ? packedResult[0] : packedResult.files ? packedResult : Object.values(packedResult)[0];
- for(const path of ['README.md','LICENSE','RELEASING.md','docs/roles.md','dist/index.d.ts','dist/launcher.d.ts','dist/workflow.js','dist/workflow.d.ts','src/extension.ts','src/cli-tool-bridge.ts','dist/cli-tool-bridge.js',...['developer','oracle','researcher','reviewer','scout'].map(n=>`starter/roles/${n}.md`)])assert.ok(packed.files.some(f=>f.path===path),path);
+ for(const path of ['README.md','LICENSE','RELEASING.md','docs/roles.md','dist/index.d.ts','dist/launcher.d.ts','dist/workflow.js','dist/workflow.d.ts','src/extension.ts','src/cli-tool-bridge.ts','dist/cli-tool-bridge.js',...['companion','developer','oracle','researcher','reviewer','scout'].map(n=>`starter/roles/${n}.md`)])assert.ok(packed.files.some(f=>f.path===path),path);
  assert.equal(manifest.exports['./pi'],undefined);
  for(const path of ['src/pi.ts','dist/pi.js','dist/pi.d.ts']) assert.ok(!packed.files.some(f=>f.path===path),path);
  for(const name of ['a','b']) {
@@ -23,7 +23,7 @@ try {
  for(const name of ['a','b']) {
   const prefix=join(dir,name);assert.equal(existsSync(join(prefix,'node_modules/pi-extensible-workflows')),false);
   const listed=execFileSync(join(prefix,'node_modules/.bin/pi-role'),['--no-approve','--list'],{cwd:prefix,env:{...process.env,HOME:dir,PI_CODING_AGENT_DIR:join(dir,'agent'),PI_OFFLINE:'1'},encoding:'utf8'});
-  for(const role of ['developer','oracle','researcher','reviewer','scout'])assert.match(listed,new RegExp(`\\b${role}\\b`));
+  for(const role of ['companion','developer','oracle','researcher','reviewer','scout'])assert.match(listed,new RegExp(`\\b${role}\\b`));
  }
  const pathA=join(dir,'a/node_modules/@piewf/pi-ext-roles'),pathB=join(dir,'b/node_modules/@piewf/pi-ext-roles');
  const a=await import(pathToFileURL(join(pathA,'dist/index.js'))),b=await import(pathToFileURL(join(pathB,'dist/index.js')));
@@ -31,10 +31,10 @@ try {
  const bus=pi.createEventBus(),owner=join(dir,'owner.js'),roles=join(dir,'roles');mkdirSync(roles);
  const offA=a.registerRoleContribution({events:bus},{owner,roleDirectories:[roles]}),offB=b.registerRoleContribution({events:bus},{owner,roleDirectories:[roles]});
  assert.equal(b.collectRoleContributions(bus,[owner]).length,1);offA();offB();assert.equal(a.collectRoleContributions(bus,[owner]).length,0);bus.clear();
- assert.equal(Object.keys(a.discoverRoles({cwd:dir,agentDir:join(dir,'agent'),projectTrusted:false})).length,5);
+ assert.equal(Object.keys(a.discoverRoles({cwd:dir,agentDir:join(dir,'agent'),projectTrusted:false})).length,6);
  const sourceBus=pi.createEventBus();
  const loader=new pi.DefaultResourceLoader({cwd:dir,agentDir:join(dir,'agent'),settingsManager:pi.SettingsManager.create(dir,join(dir,'agent'),{projectTrusted:false}),eventBus:sourceBus,noExtensions:true,noSkills:true,noThemes:true,noPromptTemplates:true,additionalExtensionPaths:[join(pathA,'src/extension.ts')]});
- try {await loader.reload();assert.deepEqual(loader.getExtensions().errors,[]);const contributions=b.collectRoleContributions(sourceBus,loader.getExtensions());assert.equal(contributions.length,0);assert.equal(Object.keys(b.discoverRoles({cwd:dir,agentDir:join(dir,'agent'),additionalRoleSources:contributions})).length,5);}
+ try {await loader.reload();assert.deepEqual(loader.getExtensions().errors,[]);const contributions=b.collectRoleContributions(sourceBus,loader.getExtensions());assert.equal(contributions.length,0);assert.equal(Object.keys(b.discoverRoles({cwd:dir,agentDir:join(dir,'agent'),additionalRoleSources:contributions})).length,6);}
  finally {loader.getExtensions().runtime.invalidate();sourceBus.clear();}
  const consumerOptions={cwd:dir,agentDir:join(dir,'agent'),projectTrusted:false,useSharedSettings:false,
   definition:{prompt:'ROLE',model:'p/role:low',tools:['!*','read','write'],skills:['!*','kept'],extensions:['!*','builtin:kept'],contextFiles:['global'],extensionSettings:{role:{enabled:true},replace:'role'},overrideSystemPrompt:true},

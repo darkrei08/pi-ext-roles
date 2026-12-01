@@ -7,10 +7,10 @@ import { loadProjectAgentDefinitions, parseRoleMarkdown, resolveRole, discoverRo
 import { selectResourcesByLayers, validateModelAliases } from '../dist/utils.js';
 import { put } from './helpers.mjs';
 function fixture(t) { const dir=mkdtempSync(join(tmpdir(),'pi-role-core-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));return {cwd:join(dir,'project'),agentDir:join(dir,'agent'),dir}; }
-test('defaults and predefined prompts are independent and have no model',t=>{
+test('packaged role prompts are independent and preserve model metadata',t=>{
  const f=fixture(t),roles=discoverRoles({...f,projectTrusted:false});
- assert.deepEqual(Object.keys(roles).sort(),['developer','oracle','researcher','reviewer','scout']);
- for(const [name,r] of Object.entries(roles)) { assert.equal(r.model,undefined);assert.equal(r.prompt,parseRoleMarkdown(readFileSync(new URL(`../starter/roles/${name}.md`,import.meta.url),'utf8'),true).prompt); }
+ assert.deepEqual(Object.keys(roles).sort(),['companion','developer','oracle','researcher','reviewer','scout']);
+ for(const [name,r] of Object.entries(roles)) { assert.equal(r.model,name==='companion'?'companion-model':undefined);assert.equal(r.prompt,parseRoleMarkdown(readFileSync(new URL(`../starter/roles/${name}.md`,import.meta.url),'utf8'),true).prompt); }
  assert.deepEqual(resolveRole(undefined,f).selectorLayers.tools,[undefined,undefined,undefined,undefined]);
  assert.equal(resolveRole(undefined,f).tools,undefined);
 });

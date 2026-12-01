@@ -114,6 +114,9 @@ test('semantic role names reject dangerous names in library entry points and dis
  for(const role of ['toString','hasOwnProperty']) {assert.throws(()=>resolveRole(role,{...f.context,definitions:{}}),/Unknown agent role/);assert.throws(()=>loadRole(role,f.context),/Unknown agent role/);}
  put(join(f.agentDir,'pi-ext-roles/roles/constructor.md'),'BAD');assert.throws(()=>discoverRoles(f.context),/Invalid role name/);
 });
-test('the five model-free fallback roles exist without any registered contribution',t=>{
- const f=fixture(t);assert.deepEqual(Object.keys(discoverRoles({...f.context,extensionRoleDirectories:[]})).sort(),['developer','oracle','researcher','reviewer','scout']);
+test('the five model-free fallbacks and companion exist without contributions',t=>{
+ const f=fixture(t),roles=discoverRoles({...f.context,extensionRoleDirectories:[]});
+ assert.deepEqual(Object.keys(roles).sort(),['companion','developer','oracle','researcher','reviewer','scout']);
+ assert.equal(roles.companion.model,'companion-model');
+ for(const name of ['developer','oracle','researcher','reviewer','scout']) assert.equal(roles[name].model,undefined);
 });
