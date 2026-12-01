@@ -24,7 +24,7 @@ function fixture(t) {
  const events=()=>existsSync(log)?readFileSync(log,'utf8').trim().split('\n'):[];
  return {dir,cwd,agentDir,owner,settings,save,run,events,contribution};
 }
-test('opt-in discovers configured contributions, honors trust and keeps the five fallbacks, and leaves defaults pure',t=>{
+test('opt-in discovers configured contributions, honors trust and keeps the seven fallbacks, and leaves defaults pure',t=>{
  const f=fixture(t);
  let result=f.run(['--list']);assert.equal(result.status,0,result.stderr);assert.doesNotMatch(result.stdout,/auditor/);assert.match(result.stdout,/scout/);assert.deepEqual(f.events(),[]);
  result=f.run([flag,'--list']);assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/auditor/);assert.match(result.stdout,/scout/);assert.doesNotMatch(result.stdout,/disabled-role|project-role/);assert.deepEqual(f.events(),['contributor']);

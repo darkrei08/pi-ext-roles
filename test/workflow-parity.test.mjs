@@ -28,7 +28,7 @@ test('independent library keeps shared namespace merges, alias order and model-f
  assert.deepEqual(resolved.extensionSettings,{global:1,both:'project'});
  const consumer=resolveRole(undefined,{cwd:f.cwd,agentDir:f.agentDir,model:'chosen',modelAliases:{chosen:'p/call:off'},knownModels:new Set(models)});
  assert.deepEqual(consumer.model,{provider:'p',model:'call',thinking:'off'});
- for(const name of ['developer','oracle','researcher','reviewer','scout'])
+ for(const name of ['developer','oracle','qa','researcher','reviewer','scout','security'])
   assert.doesNotMatch(readFileSync(new URL(`../starter/roles/${name}.md`,import.meta.url),'utf8').split('\n---')[0],/^model:/m,`${name} frontmatter stays model-free`);
 });
 
