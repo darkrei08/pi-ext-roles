@@ -9,10 +9,17 @@ import { put } from './helpers.mjs';
 function fixture(t) { const dir=mkdtempSync(join(tmpdir(),'pi-role-core-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));return {cwd:join(dir,'project'),agentDir:join(dir,'agent'),dir}; }
 test('packaged role prompts are independent and preserve model metadata',t=>{
  const f=fixture(t),roles=discoverRoles({...f,projectTrusted:false});
- assert.deepEqual(Object.keys(roles).sort(),['companion','developer','oracle','researcher','reviewer','scout']);
+ assert.deepEqual(Object.keys(roles).sort(),['companion','developer','oracle','qa','researcher','reviewer','scout','security']);
  for(const [name,r] of Object.entries(roles)) { assert.equal(r.model,name==='companion'?'companion-model':undefined);assert.equal(r.prompt,parseRoleMarkdown(readFileSync(new URL(`../starter/roles/${name}.md`,import.meta.url),'utf8'),true).prompt); }
  assert.deepEqual(resolveRole(undefined,f).selectorLayers.tools,[undefined,undefined,undefined,undefined]);
  assert.equal(resolveRole(undefined,f).tools,undefined);
+ const security=roles.security,qa=roles.qa;
+ assert.deepEqual(security.tools,['!*','read','grep','find','ls','bash','view_image','tool_search']);
+ assert.deepEqual(security.mcp,['codegraph']);
+ assert.deepEqual(security.skills,['!*','tigerstyle','typescript-advanced','nextjs-ubs-review']);
+ assert.deepEqual(qa.tools,security.tools);
+ assert.deepEqual(qa.mcp,['codegraph']);
+ assert.deepEqual(qa.skills,['!*','tigerstyle','typescript-advanced']);
 });
 test('new shared settings compose even with explicit sources and aliases; project alias maps replace',t=>{
  const f=fixture(t);

@@ -25,7 +25,7 @@ test('inherited models without thinking remain implicit for calls without a role
  const f=fixture(t);
  put(join(f.agentDir,'pi-ext-roles/roles/custom.md'),'CUSTOM');
  const model=Object.freeze({provider:'p',model:'root'});
- for(const role of [undefined,'developer','oracle','researcher','reviewer','scout','custom']) {
+ for(const role of [undefined,'developer','oracle','qa','researcher','reviewer','scout','security','custom']) {
   const config=await f.prepare(role===undefined?{}:{role},{model});
   assert.equal(config.model,undefined,`${role??'no role'} must preserve the implicit consumer model`);
  }
@@ -114,9 +114,9 @@ test('semantic role names reject dangerous names in library entry points and dis
  for(const role of ['toString','hasOwnProperty']) {assert.throws(()=>resolveRole(role,{...f.context,definitions:{}}),/Unknown agent role/);assert.throws(()=>loadRole(role,f.context),/Unknown agent role/);}
  put(join(f.agentDir,'pi-ext-roles/roles/constructor.md'),'BAD');assert.throws(()=>discoverRoles(f.context),/Invalid role name/);
 });
-test('the five model-free fallbacks and companion exist without contributions',t=>{
+test('the seven model-free fallbacks and companion exist without contributions',t=>{
  const f=fixture(t),roles=discoverRoles({...f.context,extensionRoleDirectories:[]});
- assert.deepEqual(Object.keys(roles).sort(),['companion','developer','oracle','researcher','reviewer','scout']);
+ assert.deepEqual(Object.keys(roles).sort(),['companion','developer','oracle','qa','researcher','reviewer','scout','security']);
  assert.equal(roles.companion.model,'companion-model');
- for(const name of ['developer','oracle','researcher','reviewer','scout']) assert.equal(roles[name].model,undefined);
+ for(const name of ['developer','oracle','qa','researcher','reviewer','scout','security']) assert.equal(roles[name].model,undefined);
 });
