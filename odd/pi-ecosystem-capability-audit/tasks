@@ -5,6 +5,6 @@ Feature status: implementation and verification complete; commit references are 
 - T3 Rank candidates: done. Evidence: P0-P3 ranking and exclusions in `audit.md`.
 - T4 Implement diagnostics: done. Evidence: `src/launcher.ts`, `test/launcher.test.mjs`, README, and roles guide.
 - T5 Verify: done. Evidence: `npm run check`, `npm run test:package`, `npm run test:terminal`, focused launcher tests, `git diff --check`, and five Linux distro rows with 63/63 tests each.
-- T6 Publish deliverables: in progress until commit references and PR evidence are recorded.
+- T6 Publish deliverables: done. Evidence: audit deliverables committed in `e3901b6`, commit references recorded in `b9dc4c6`, both ancestors of HEAD; the diagnostics branch `feat/role-diagnostics` is pushed at `8ad6cfe` with no upstream PR opened. PR #5 (OPEN/MERGEABLE, base `main`, head `feat/roles-security-qa`) covers the separate role-prompt compaction and security/QA work unit, not this audit.
 
 The selected contribution remains generic and read-only: role aliases, failover execution, Chief/worker scheduling, memory, provider health, and Gentle AI lifecycle remain outside this package.
