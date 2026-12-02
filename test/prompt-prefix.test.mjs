@@ -80,7 +80,7 @@ for (const [tool,exposure] of [['workflow','direct'], ['subagents_run','direct']
   assert.doesNotMatch(guidance,/frontmatter|overrideSystemPrompt|systemPromptAppend|forceSystemPrompt/);
   assert.equal(third.instructions.split('Role options (pi-ext-roles):').length,2,'guidance must not accumulate across turns');
   assert.equal(third.instructions.split('Workflow role descriptions:').length,2);
-  for(const name of ['developer','reviewer','scout','oracle','researcher'])assert.ok(third.instructions.includes('`'+name+'`'));
+  for(const name of ['companion','developer','qa','reviewer','scout','oracle','researcher','security'])assert.ok(third.instructions.includes('`'+name+'`'));
   assert.deepEqual(forced,[undefined,undefined]);assert.deepEqual(errors,[]);
   t.diagnostic(JSON.stringify({tools:payloads.map(payload=>payload.tools.length),additional_tools:payloads.map(payload=>payload.input.filter(item=>item.type==='additional_tools').length)}));
  } finally {
