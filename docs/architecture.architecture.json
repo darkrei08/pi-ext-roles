@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "pi-ext-roles architecture",
+    "output": ".archify/architecture-pi-ext-roles-20261210-223812/pi-ext-roles.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/darkrei08/pi-ext-roles.git",
+      "revision": "74c98036593c44164c33b433c48247b628a45607",
+      "provider": "github"
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "Pi user",
+      "sublabel": "pi-role <role>",
+      "sources": [{ "path": "src/cli.ts", "line": 1, "end_line": 3 }]
+    },
+    {
+      "id": "launcher",
+      "type": "backend",
+      "label": "pi-role launcher",
+      "sublabel": "runPiRole()",
+      "tag": "one stock Pi process",
+      "sources": [{ "path": "src/launcher.ts", "line": 76, "end_line": 88 }]
+    },
+    {
+      "id": "discovery",
+      "type": "backend",
+      "label": "Role discovery",
+      "sublabel": "discoverRoles()",
+      "sources": [{ "path": "src/roles.ts", "line": 306, "end_line": 308 }]
+    },
+    {
+      "id": "resolution",
+      "type": "backend",
+      "label": "Resolution + settings",
+      "sublabel": "resolveRole · composeRoleConfiguration",
+      "sources": [
+        { "path": "src/roles.ts", "line": 349, "end_line": 352 },
+        { "path": "src/settings.ts", "line": 95, "end_line": 98 }
+      ]
+    },
+    {
+      "id": "rolefiles",
+      "type": "database",
+      "label": "Role files",
+      "sublabel": "starter · global · project",
+      "tag": "Markdown + frontmatter",
+      "sources": [
+        { "path": "src/roles.ts", "line": 11, "end_line": 12 },
+        { "path": "src/roles.ts", "line": 283, "end_line": 283 }
+      ]
+    },
+    {
+      "id": "contributions",
+      "type": "backend",
+      "label": "Extensions",
+      "sublabel": "registerRoleContribution",
+      "sources": [{ "path": "src/contributions.ts", "line": 20, "end_line": 28 }]
+    },
+    {
+      "id": "workflow",
+      "type": "backend",
+      "label": "Workflow adapter",
+      "sublabel": "agent(role) hook · optional",
+      "sources": [
+        { "path": "src/workflow.ts", "line": 62, "end_line": 72 },
+        { "path": "src/extension.ts", "line": 34, "end_line": 35 }
+      ]
+    },
+    {
+      "id": "pi",
+      "type": "external",
+      "label": "Pi",
+      "sublabel": "stock process on PATH",
+      "sources": [{ "path": "src/launcher.ts", "line": 63, "end_line": 63 }]
+    }
+  ],
+  "connections": [
+    { "id": "user-launcher", "from": "user", "to": "launcher", "label": "pi-role reviewer", "variant": "emphasis" },
+    { "id": "launcher-discovery", "from": "launcher", "to": "discovery", "label": "discoverRoles" },
+    { "id": "launcher-resolution", "from": "launcher", "to": "resolution", "label": "resolve + compose" },
+    { "id": "discovery-rolefiles", "from": "discovery", "to": "rolefiles", "label": "reads roles" },
+    { "id": "contrib-discovery", "from": "contributions", "to": "discovery", "label": "role directories" },
+    { "id": "resolution-pi", "from": "resolution", "to": "pi", "label": "apply, spawn pi" },
+    { "id": "workflow-resolution", "from": "workflow", "to": "resolution", "label": "prepare agent config", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Library first",
+      "items": [
+        "discoverRoles, resolveRole and composeRoleConfiguration are used directly by programmatic consumers",
+        "This package does not create SDK sessions or own their lifecycle"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Native launcher",
+      "items": [
+        "runPiRole starts one normal Pi process; interactive, print/JSON and RPC stay with Pi",
+        "Role files are trusted configuration, not a security sandbox"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Optional workflows",
+      "items": [
+        "The extension hook preserves agent('task', { role: 'reviewer' }) without workflows owning roles"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,10 @@
 # pi-ext-roles
 
-Reusable Markdown roles for Pi, with a native launcher and independent resolution APIs.
+Reusable Markdown roles for Pi, with a native `pi-role` launcher, independent resolution APIs, and an optional workflow adapter. A role supplies instructions plus model, tool, skill, extension and context defaults; Pi owns the session.
+
+![pi-ext-roles architecture](docs/architecture.svg)
+
+_Diagram generated with [Archify](https://github.com/tt-a1i/archify) from the pinned sources; its JSON source is [docs/architecture.architecture.json](docs/architecture.architecture.json). The library path (`discoverRoles` -> `resolveRole` -> `composeRoleConfiguration`) is independent: the launcher and the workflow adapter are two consumers of it._
 
 [Roles guide](docs/roles.md) | [Configuration](docs/roles.md#configuration-and-resolution) | [API](docs/roles.md#source-api) | [Native CLI](docs/roles.md#native-cli) | [Workflow adapter](docs/roles.md#optional-workflow-adapter)
 
@@ -71,6 +75,10 @@ npm run test:terminal
 ```
 
 Terminal checks require Python 3 and a Unix PTY. Publishing stays in [RELEASING.md](RELEASING.md).
+
+Architecture artefacts: `graphify update .` refreshes the local code graph in `graphify-out/` (gitignored). The diagram above is generated with [Archify](https://github.com/tt-a1i/archify) from [docs/architecture.architecture.json](docs/architecture.architecture.json); regenerate it with `archify finalize architecture docs/architecture.architecture.json <output.html> --repo-root . --quality showcase`, then export `docs/architecture.svg` from the HTML.
+
+Verification for the Archify README change: `npm run check` passed (65/65 tests), `npm run test:terminal` passed, and Archify `finalize` (showcase, repository evidence verified) plus `graphify update .` passed. `npm run test:package` was run and fails before its smoke assertions with `npm ETARGET` for `@earendil-works/pi-ai@1.9.1`, requested by the pinned `@earendil-works/pi-coding-agent@1.0.0` install in `test/packed-smoke.mjs`; this docs-only change does not touch packaging or that test.
 
 ## License
 
