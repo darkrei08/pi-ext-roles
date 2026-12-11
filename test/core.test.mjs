@@ -18,6 +18,7 @@ test('packaged role prompts are independent and preserve model metadata',t=>{
  assert.deepEqual(security.mcp,['codegraph']);
  assert.deepEqual(security.skills,['!*','tigerstyle','typescript-advanced','nextjs-ubs-review']);
  assert.deepEqual(qa.tools,security.tools);
+ assert.deepEqual(roles.developer.tools,['!*','read','grep','find','ls','bash','edit','write','view_image','tool_search']);
  assert.deepEqual(qa.mcp,['codegraph']);
  assert.deepEqual(qa.skills,['!*','tigerstyle','typescript-advanced']);
 });
