@@ -93,6 +93,14 @@ export function resolveRoleSettings(cwd: string, projectTrusted: boolean, global
   const effective: RoleSettings = { ...global, ...project };
   for (const kind of ["skills", "extensions", "tools", "mcp"] as const) if (global[kind] !== undefined || project[kind] !== undefined) effective[kind] = [...(global[kind] ?? []), ...(project[kind] ?? [])];
   effective.extensionSettings = mergeExtensionSettings(global.extensionSettings, project.extensionSettings);
+  // Per-key merge (project wins per-field) with fail-closed required: true
+  // in either layer wins, so a project object lacking required (or setting
+  // required:false) cannot silently disable a managed global.
+  if (global.modelFitSnapshot !== undefined || project.modelFitSnapshot !== undefined) {
+    const merged: { path?: string; ttlMs?: number; roleGroupsPath?: string; required?: boolean } = { ...global.modelFitSnapshot, ...project.modelFitSnapshot };
+    if (global.modelFitSnapshot?.required === true || project.modelFitSnapshot?.required === true) merged.required = true;
+    effective.modelFitSnapshot = Object.freeze(merged);
+  }
   const sources = Object.fromEntries(["modelAliases", "skills", "extensions", "tools", "mcp", "extensionSettings", "modelFitSnapshot"].map(key => [key, has(key as keyof RoleSettings) ? projectSettingsPath : globalSettingsPath]));
   return { globalSettingsPath, projectSettingsPath, projectTrusted, global, project, effective: deepFreeze(effective), sources };
 }

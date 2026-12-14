@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { basename, dirname, extname, join, resolve } from "node:path";
+import { basename, dirname, extname, isAbsolute, join, resolve } from "node:path";
 import { getAgentDir, parseFrontmatter } from "@earendil-works/pi-coding-agent";
 import type { AgentDefinition, AgentResourceSelectorSources, AgentResourceSelectors, ContextFileScope, ModelSpec, ExtensionSettings, RoleDirectoryRegistration } from "./types.js";
 import { validateContextFileScopes, validateSelectorList, validateExtensionSettings } from "./settings.js";
@@ -446,11 +446,21 @@ export function resolveRole(name: string | undefined, options: RoleResolutionOpt
   // Managed mode (settings marker or explicit option): the snapshot is
   // loaded and PASS-authorized even when an explicit override is present,
   // so overrides cannot bypass billing/entitlement authorization.
-  const managedSnapshot = options.modelFitSnapshotRequired === true || settings?.effective.modelFitSnapshot?.required === true;
-  const snapshotPath = options.modelFitSnapshotPath ?? (managedSnapshot && name !== undefined ? defaultModelFitSnapshotPath(options.agentDir ?? getAgentDir()) : undefined);
+  // Settings-loaded path (launcher/direct): apply the full effective
+  // modelFitSnapshot per-field; explicit caller options win per-field,
+  // mirroring workflow.ts propagation. Launcher needs no change: it calls
+  // resolveRole with shared settings, so it inherits this.
+  const effectiveSnapshot = settings?.effective.modelFitSnapshot;
+  const managedSnapshot = options.modelFitSnapshotRequired ?? effectiveSnapshot?.required ?? false;
+  if (name === undefined && managedSnapshot) fail("CONFIG_ERROR", "Anonymous role resolution is refused in managed mode (modelFitSnapshot.required): a nameless resolution has no snapshot entitlement to check");
+  const agentDir = options.agentDir ?? getAgentDir();
+  const agentRelative = (value: string): string => isAbsolute(value) ? value : join(agentDir, value);
+  const snapshotPath = options.modelFitSnapshotPath ?? (effectiveSnapshot === undefined ? (managedSnapshot ? defaultModelFitSnapshotPath(agentDir) : undefined) : effectiveSnapshot.path === undefined ? defaultModelFitSnapshotPath(agentDir) : agentRelative(effectiveSnapshot.path));
+  const snapshotTtlMs = options.modelFitSnapshotTtlMs ?? effectiveSnapshot?.ttlMs;
+  const snapshotRoleGroupsPath = options.modelFitSnapshotRoleGroupsPath ?? (effectiveSnapshot?.roleGroupsPath === undefined ? join(agentDir, "pi-ha-role-groups.json") : agentRelative(effectiveSnapshot.roleGroupsPath));
   let snapshotModel: string | undefined;
   if (snapshotPath !== undefined && name !== undefined && (managedSnapshot || (options.modelOverride === undefined && options.model === undefined))) {
-    const authorized = snapshotModelForRole(loadModelFitSnapshot(snapshotPath, options.modelFitSnapshotTtlMs, options.modelFitSnapshotRoleGroupsPath ?? join(options.agentDir ?? getAgentDir(), "pi-ha-role-groups.json"), managedSnapshot), name, snapshotPath, managedSnapshot);
+    const authorized = snapshotModelForRole(loadModelFitSnapshot(snapshotPath, snapshotTtlMs, snapshotRoleGroupsPath, managedSnapshot), name, snapshotPath, managedSnapshot);
     snapshotModel = options.modelOverride === undefined && options.model === undefined ? authorized : undefined;
   }
   const requestedModel = options.model ?? snapshotModel ?? (definition?.model && definition.thinking && !definition.model.includes(":") ? `${definition.model}:${definition.thinking}` : definition?.model) ?? options.modelFallback;
