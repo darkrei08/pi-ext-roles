@@ -72,11 +72,14 @@ export function loadSettings(path = roleSettingsPath()): Readonly<RoleSettings> 
   if (raw.modelFitSnapshot !== undefined) {
     if (!object(raw.modelFitSnapshot)) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot must be an object`);
     const mf = raw.modelFitSnapshot;
-    for (const key of Object.keys(mf)) if (!["path", "ttlMs", "roleGroupsPath"].includes(key)) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot: unknown setting ${key}`);
+    for (const key of Object.keys(mf)) if (!["path", "ttlMs", "roleGroupsPath", "required"].includes(key)) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot: unknown setting ${key}`);
+    // Managed mode is activated only by the explicit required:true marker;
+    // absent/false preserves the legacy default (snapshot optional).
+    if (mf.required !== undefined && typeof mf.required !== "boolean") fail("INVALID_SETTINGS", `${path}.modelFitSnapshot.required must be a boolean`);
     if (mf.path !== undefined && (typeof mf.path !== "string" || !mf.path.trim())) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot.path must be a non-empty string`);
     if (mf.roleGroupsPath !== undefined && (typeof mf.roleGroupsPath !== "string" || !mf.roleGroupsPath.trim())) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot.roleGroupsPath must be a non-empty string`);
     if (mf.ttlMs !== undefined && (typeof mf.ttlMs !== "number" || !Number.isFinite(mf.ttlMs) || mf.ttlMs <= 0)) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot.ttlMs must be a positive number`);
-    result.modelFitSnapshot = Object.freeze({ ...(typeof mf.path === "string" ? { path: mf.path } : {}), ...(typeof mf.ttlMs === "number" ? { ttlMs: mf.ttlMs } : {}), ...(typeof mf.roleGroupsPath === "string" ? { roleGroupsPath: mf.roleGroupsPath } : {}) });
+    result.modelFitSnapshot = Object.freeze({ ...(typeof mf.path === "string" ? { path: mf.path } : {}), ...(typeof mf.ttlMs === "number" ? { ttlMs: mf.ttlMs } : {}), ...(typeof mf.roleGroupsPath === "string" ? { roleGroupsPath: mf.roleGroupsPath } : {}), ...(typeof mf.required === "boolean" ? { required: mf.required } : {}) });
   }
   const extensionSettings = validateExtensionSettings(raw.extensionSettings, path);
   if (extensionSettings !== undefined) result.extensionSettings = extensionSettings;
@@ -90,6 +93,14 @@ export function resolveRoleSettings(cwd: string, projectTrusted: boolean, global
   const effective: RoleSettings = { ...global, ...project };
   for (const kind of ["skills", "extensions", "tools", "mcp"] as const) if (global[kind] !== undefined || project[kind] !== undefined) effective[kind] = [...(global[kind] ?? []), ...(project[kind] ?? [])];
   effective.extensionSettings = mergeExtensionSettings(global.extensionSettings, project.extensionSettings);
+  // Per-key merge (project wins per-field) with fail-closed required: true
+  // in either layer wins, so a project object lacking required (or setting
+  // required:false) cannot silently disable a managed global.
+  if (global.modelFitSnapshot !== undefined || project.modelFitSnapshot !== undefined) {
+    const merged: { path?: string; ttlMs?: number; roleGroupsPath?: string; required?: boolean } = { ...global.modelFitSnapshot, ...project.modelFitSnapshot };
+    if (global.modelFitSnapshot?.required === true || project.modelFitSnapshot?.required === true) merged.required = true;
+    effective.modelFitSnapshot = Object.freeze(merged);
+  }
   const sources = Object.fromEntries(["modelAliases", "skills", "extensions", "tools", "mcp", "extensionSettings", "modelFitSnapshot"].map(key => [key, has(key as keyof RoleSettings) ? projectSettingsPath : globalSettingsPath]));
   return { globalSettingsPath, projectSettingsPath, projectTrusted, global, project, effective: deepFreeze(effective), sources };
 }

@@ -97,7 +97,11 @@ export function registerWorkflowRoles(api: Pick<ExtensionAPI, "events">, registr
       cwd: context.cwd, agentDir: context.agentDir, projectTrusted: context.projectTrusted,
       ...(definition === undefined ? {} : { definition }),
       useSharedSettings: false, selectorSources: composed.selectorSources, modelAliases,
-      ...(modelFitSnapshot === undefined ? {} : { modelFitSnapshotPath: modelFitSnapshot.path === undefined ? defaultModelFitSnapshotPath(context.agentDir) : isAbsolute(modelFitSnapshot.path) ? modelFitSnapshot.path : join(context.agentDir, modelFitSnapshot.path), ...(modelFitSnapshot.ttlMs === undefined ? {} : { modelFitSnapshotTtlMs: modelFitSnapshot.ttlMs }), ...(modelFitSnapshot.roleGroupsPath === undefined ? { modelFitSnapshotRoleGroupsPath: join(context.agentDir, "pi-ha-role-groups.json") } : { modelFitSnapshotRoleGroupsPath: isAbsolute(modelFitSnapshot.roleGroupsPath) ? modelFitSnapshot.roleGroupsPath : join(context.agentDir, modelFitSnapshot.roleGroupsPath) }) }),
+      // Managed mode is activated only by the explicit required:true marker;
+      // without it legacy snapshot behavior (optional file, alias fallback)
+      // is unchanged. In managed mode resolveRole requires PASS even for
+      // explicit model options.
+      ...(modelFitSnapshot === undefined ? {} : { modelFitSnapshotPath: modelFitSnapshot.path === undefined ? defaultModelFitSnapshotPath(context.agentDir) : isAbsolute(modelFitSnapshot.path) ? modelFitSnapshot.path : join(context.agentDir, modelFitSnapshot.path), ...(modelFitSnapshot.ttlMs === undefined ? {} : { modelFitSnapshotTtlMs: modelFitSnapshot.ttlMs }), ...(modelFitSnapshot.required === true ? { modelFitSnapshotRequired: true } : {}), ...(modelFitSnapshot.roleGroupsPath === undefined ? { modelFitSnapshotRoleGroupsPath: join(context.agentDir, "pi-ha-role-groups.json") } : { modelFitSnapshotRoleGroupsPath: isAbsolute(modelFitSnapshot.roleGroupsPath) ? modelFitSnapshot.roleGroupsPath : join(context.agentDir, modelFitSnapshot.roleGroupsPath) }) }),
       rootModel: context.defaults.model, knownModels: context.knownModels, availableModels: context.availableModels,
       resources: context.capabilities, model: options.model, modelFallback: builtinAlias, tools: options.tools, skills: options.skills, extensions: options.extensions, mcp: options.mcp,
       contextFiles: options.contextFiles,
