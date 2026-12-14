@@ -22,4 +22,4 @@ export type ResourceSelectorSources = AgentResourceSelectorSources;
 export interface ExtensionMetadata { version: string; headline: string }
 export type RoleSourceScope = "builtin" | "extension" | "global" | "project";
 export interface RoleDirectoryRegistration { path: string; extension?: ExtensionMetadata; builtin?: true; scope?: RoleSourceScope; priority?: number; owner?: string }
-export interface RoleSettings extends AgentResourceSelectors { modelAliases?: Readonly<Record<string, string>>; extensionSettings?: Readonly<ExtensionSettings>; modelFitSnapshot?: Readonly<{ path?: string; ttlMs?: number }> }
+export interface RoleSettings extends AgentResourceSelectors { modelAliases?: Readonly<Record<string, string>>; extensionSettings?: Readonly<ExtensionSettings>; modelFitSnapshot?: Readonly<{ path?: string; ttlMs?: number; roleGroupsPath?: string }> }

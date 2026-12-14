@@ -72,6 +72,17 @@ test('verifier and developer roles resolve from the same snapshot', t => {
   assert.deepEqual(resolveRole('developer', base(f, { modelFitSnapshotPath: path })).model, { provider: 'opencode-go', model: 'deepseek-v4.1-flash', thinking: 'high' });
 });
 
+test('real producer preflight shape derives role selections via role-groups', t => {
+  const f = fixture(t);
+  const groupsPath = put(join(f.dir, 'pi-ha-role-groups.json'), JSON.stringify({ roleGroups: { reviewer: 'control', verifier: 'control', developer: 'authoring' } }));
+  const producer = { version: 1, generatedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(), probe: { status: 'ok' }, providers: [], models: [], matrix: { control: { name: 'control', state: 'ready', selected: { route: 'cliproxyapi/gpt-5.6-luna:high', id: 'cliproxyapi/gpt-5.6-luna', provider: 'cliproxyapi', model: 'gpt-5.6-luna', effort: 'high', state: 'reachable' }, entries: [] }, authoring: { name: 'authoring', state: 'blocked', selected: null, entries: [] } } };
+  const path = put(join(f.dir, 'preflight.json'), JSON.stringify(producer));
+  const reviewer = resolveRole('reviewer', base(f, { modelFitSnapshotPath: path, modelFitSnapshotRoleGroupsPath: groupsPath }));
+  assert.deepEqual(reviewer.model, { provider: 'cliproxyapi', model: 'gpt-5.6-luna', thinking: 'high' });
+  assert.equal(reviewer.providerExtension, '**/pi-cliproxyapi-provider/extensions/index.ts');
+  assert.throws(() => resolveRole('developer', base(f, { modelFitSnapshotPath: path, modelFitSnapshotRoleGroupsPath: groupsPath })), e => e.code === 'CONFIG_ERROR' && /ineligible/.test(e.message));
+});
+
 test('settings accept modelFitSnapshot and reject unknown subkeys', t => {
   const f = fixture(t);
   const ok = put(join(f.dir, 'settings.json'), JSON.stringify({ modelFitSnapshot: { path: '/tmp/snapshot.json', ttlMs: 60000 } }));

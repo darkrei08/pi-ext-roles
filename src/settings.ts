@@ -72,10 +72,11 @@ export function loadSettings(path = roleSettingsPath()): Readonly<RoleSettings> 
   if (raw.modelFitSnapshot !== undefined) {
     if (!object(raw.modelFitSnapshot)) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot must be an object`);
     const mf = raw.modelFitSnapshot;
-    for (const key of Object.keys(mf)) if (!["path", "ttlMs"].includes(key)) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot: unknown setting ${key}`);
+    for (const key of Object.keys(mf)) if (!["path", "ttlMs", "roleGroupsPath"].includes(key)) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot: unknown setting ${key}`);
     if (mf.path !== undefined && (typeof mf.path !== "string" || !mf.path.trim())) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot.path must be a non-empty string`);
+    if (mf.roleGroupsPath !== undefined && (typeof mf.roleGroupsPath !== "string" || !mf.roleGroupsPath.trim())) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot.roleGroupsPath must be a non-empty string`);
     if (mf.ttlMs !== undefined && (typeof mf.ttlMs !== "number" || !Number.isFinite(mf.ttlMs) || mf.ttlMs <= 0)) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot.ttlMs must be a positive number`);
-    result.modelFitSnapshot = Object.freeze({ ...(typeof mf.path === "string" ? { path: mf.path } : {}), ...(typeof mf.ttlMs === "number" ? { ttlMs: mf.ttlMs } : {}) });
+    result.modelFitSnapshot = Object.freeze({ ...(typeof mf.path === "string" ? { path: mf.path } : {}), ...(typeof mf.ttlMs === "number" ? { ttlMs: mf.ttlMs } : {}), ...(typeof mf.roleGroupsPath === "string" ? { roleGroupsPath: mf.roleGroupsPath } : {}) });
   }
   const extensionSettings = validateExtensionSettings(raw.extensionSettings, path);
   if (extensionSettings !== undefined) result.extensionSettings = extensionSettings;

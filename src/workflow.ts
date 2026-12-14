@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { isAbsolute, join } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { collectRoleContributions } from "./contributions.js";
 import { isPackagedFallbackRole, loadRole, resolveRole } from "./roles.js";
@@ -96,7 +97,7 @@ export function registerWorkflowRoles(api: Pick<ExtensionAPI, "events">, registr
       cwd: context.cwd, agentDir: context.agentDir, projectTrusted: context.projectTrusted,
       ...(definition === undefined ? {} : { definition }),
       useSharedSettings: false, selectorSources: composed.selectorSources, modelAliases,
-      ...(modelFitSnapshot === undefined ? {} : { modelFitSnapshotPath: modelFitSnapshot.path ?? defaultModelFitSnapshotPath(context.agentDir), ...(modelFitSnapshot.ttlMs === undefined ? {} : { modelFitSnapshotTtlMs: modelFitSnapshot.ttlMs }) }),
+      ...(modelFitSnapshot === undefined ? {} : { modelFitSnapshotPath: modelFitSnapshot.path ?? defaultModelFitSnapshotPath(context.agentDir), ...(modelFitSnapshot.ttlMs === undefined ? {} : { modelFitSnapshotTtlMs: modelFitSnapshot.ttlMs }), ...(modelFitSnapshot.roleGroupsPath === undefined ? {} : { modelFitSnapshotRoleGroupsPath: isAbsolute(modelFitSnapshot.roleGroupsPath) ? modelFitSnapshot.roleGroupsPath : join(context.agentDir, modelFitSnapshot.roleGroupsPath) }) }),
       rootModel: context.defaults.model, knownModels: context.knownModels, availableModels: context.availableModels,
       resources: context.capabilities, model: options.model, modelFallback: builtinAlias, tools: options.tools, skills: options.skills, extensions: options.extensions, mcp: options.mcp,
       contextFiles: options.contextFiles,

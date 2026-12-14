@@ -228,6 +228,7 @@ export interface RoleResolutionOptions extends RoleDiscoveryOptions {
   effectiveTools?: readonly string[];
   modelFitSnapshotPath?: string;
   modelFitSnapshotTtlMs?: number;
+  modelFitSnapshotRoleGroupsPath?: string;
   modelFallback?: string;
   extensionSettings?: Readonly<ExtensionSettings>;
   prompt?: string;
@@ -437,7 +438,7 @@ export function resolveRole(name: string | undefined, options: RoleResolutionOpt
   // Pi Model Fit snapshot outranks role-definition and fallback aliases but
   // never an explicit call model or modelOverride (ratified #380 precedence).
   // A present snapshot that is stale/malformed/ineligible fails closed here.
-  const snapshotModel = options.modelFitSnapshotPath === undefined || options.modelOverride !== undefined || options.model !== undefined || name === undefined ? undefined : snapshotModelForRole(loadModelFitSnapshot(options.modelFitSnapshotPath, options.modelFitSnapshotTtlMs), name, options.modelFitSnapshotPath);
+  const snapshotModel = options.modelFitSnapshotPath === undefined || options.modelOverride !== undefined || options.model !== undefined || name === undefined ? undefined : snapshotModelForRole(loadModelFitSnapshot(options.modelFitSnapshotPath, options.modelFitSnapshotTtlMs, options.modelFitSnapshotRoleGroupsPath ?? join(getAgentDir(), "pi-ha-role-groups.json")), name, options.modelFitSnapshotPath);
   const requestedModel = options.model ?? snapshotModel ?? (definition?.model && definition.thinking && !definition.model.includes(":") ? `${definition.model}:${definition.thinking}` : definition?.model) ?? options.modelFallback;
   const modelRequest = requestedModel;
   const blockedAlias = requestedModel?.split(":", 1)[0];
@@ -447,7 +448,7 @@ export function resolveRole(name: string | undefined, options: RoleResolutionOpt
   }
   let model = options.modelOverride;
   if (model === undefined && modelRequest !== undefined) {
-    assertModelThinking(modelRequest);
+    if (snapshotModel === undefined) assertModelThinking(modelRequest);
     model = resolveModelReference(modelRequest, aliases, options.knownModels ?? options.availableModels, options.settingsPath ?? settings?.sources.modelAliases);
   }
   if (model === undefined) model = options.rootModel;
