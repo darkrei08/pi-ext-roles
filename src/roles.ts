@@ -7,6 +7,7 @@ import { mergeExtensionSettings, assertModelThinking, deepFreeze, object, errorT
 import { canonicalPath, extensionIdentity, sameFilesystemPath } from "./paths.js";
 import { fileURLToPath } from "node:url";
 import { composeRoleConfiguration } from "./settings.js";
+import { loadModelFitSnapshot, providerExtensionFor, snapshotModelForRole } from "./model-fit-snapshot.js";
 
 const ROLE_DIRECTORY = "pi-ext-roles";
 const starterDirectory = fileURLToPath(new URL("../starter/roles/", import.meta.url));
@@ -225,6 +226,9 @@ export interface RoleResolutionOptions extends RoleDiscoveryOptions {
   mcp?: readonly string[];
   contextFiles?: readonly ContextFileScope[];
   effectiveTools?: readonly string[];
+  modelFitSnapshotPath?: string;
+  modelFitSnapshotTtlMs?: number;
+  modelFallback?: string;
   extensionSettings?: Readonly<ExtensionSettings>;
   prompt?: string;
   overrideSystemPrompt?: boolean;
@@ -245,6 +249,7 @@ export interface ResolvedRole {
   selectedMcp?: readonly string[];
   selectedSkills?: readonly string[];
   selectedExtensions?: readonly string[];
+  providerExtension?: string;
   unmatchedSkills?: readonly string[];
   unmatchedExtensions?: readonly string[];
   unmatchedTools?: readonly string[];
@@ -429,23 +434,29 @@ export function resolveRole(name: string | undefined, options: RoleResolutionOpt
   const unmatchedExtensions = extensionResources === undefined ? undefined : unmatchedResourcePatterns(selectorLayers.extensions.flatMap((layer) => layer ?? []), extensionResources);
   const unmatchedTools = candidateTools === undefined ? undefined : unmatchedResourcePatterns(declaredToolLayers.flatMap((layer) => layer ?? []), candidateTools);
   const aliases = composed.modelAliases;
-  const requestedModel = options.model ?? (definition?.model && definition.thinking && !definition.model.includes(":") ? `${definition.model}:${definition.thinking}` : definition?.model);
+  // Pi Model Fit snapshot outranks role-definition and fallback aliases but
+  // never an explicit call model or modelOverride (ratified #380 precedence).
+  // A present snapshot that is stale/malformed/ineligible fails closed here.
+  const snapshotModel = options.modelFitSnapshotPath === undefined || options.modelOverride !== undefined || options.model !== undefined || name === undefined ? undefined : snapshotModelForRole(loadModelFitSnapshot(options.modelFitSnapshotPath, options.modelFitSnapshotTtlMs), name, options.modelFitSnapshotPath);
+  const requestedModel = options.model ?? snapshotModel ?? (definition?.model && definition.thinking && !definition.model.includes(":") ? `${definition.model}:${definition.thinking}` : definition?.model) ?? options.modelFallback;
+  const modelRequest = requestedModel;
   const blockedAlias = requestedModel?.split(":", 1)[0];
   if (options.modelOverride === undefined && requestedModel !== undefined && blockedAlias && options.blockedAliases?.has(blockedAlias) && !modelAliasName(requestedModel, aliases)) {
     const target = options.blockedAliasTargets?.[blockedAlias];
     fail("UNKNOWN_MODEL", `Unknown model alias ${requestedModel}${target ? ` resolved to ${target}` : ""}${options.settingsPath ? ` (settings: ${options.settingsPath})` : ""}`);
   }
   let model = options.modelOverride;
-  if (model === undefined && requestedModel !== undefined) {
-    assertModelThinking(requestedModel);
-    model = resolveModelReference(requestedModel, aliases, options.knownModels ?? options.availableModels, options.settingsPath ?? settings?.sources.modelAliases);
+  if (model === undefined && modelRequest !== undefined) {
+    assertModelThinking(modelRequest);
+    model = resolveModelReference(modelRequest, aliases, options.knownModels ?? options.availableModels, options.settingsPath ?? settings?.sources.modelAliases);
   }
   if (model === undefined) model = options.rootModel;
   const availableModels = options.availableModels ?? options.knownModels ?? (options.rootModel === undefined ? undefined : new Set([modelCapability(options.rootModel)]));
-  if (model !== undefined && availableModels !== undefined && !availableModels.has(modelCapability(model))) fail("UNKNOWN_MODEL", `Unknown model${requestedModel ? ` ${requestedModel} resolved to ${modelCapability(model)}` : ""}${options.settingsPath ? ` (settings: ${options.settingsPath})` : ""}`);
+  if (model !== undefined && availableModels !== undefined && !availableModels.has(modelCapability(model))) fail("UNKNOWN_MODEL", `Unknown model${modelRequest ? ` ${modelRequest} resolved to ${modelCapability(model)}` : ""}${options.settingsPath ? ` (settings: ${options.settingsPath})` : ""}`);
   const mergedSettings = mergeExtensionSettings(settings?.effective.extensionSettings, definition?.extensionSettings, options.extensionSettings);
   const prompt = options.prompt ?? definition?.prompt ?? "";
   const overrideSystemPrompt = options.overrideSystemPrompt ?? definition?.overrideSystemPrompt === true;
   const contextFiles = options.contextFiles ?? definition?.contextFiles;
-  return { ...(name === undefined ? {} : { name }), ...(definition === undefined ? {} : { definition }), ...(model === undefined ? {} : { model }), ...(selectedMcp === undefined ? {} : { selectedMcp }), ...(modelAliasName(requestedModel ?? "", aliases) && requestedModel ? { requestedModel } : {}), ...(tools === undefined ? {} : { tools }), prompt, overrideSystemPrompt, systemPrompt: { mode: overrideSystemPrompt ? "override" : "append", text: prompt }, ...(contextFiles === undefined ? {} : { contextFiles: [...contextFiles] }), ...(mergedSettings === undefined ? {} : { extensionSettings: mergedSettings }), selectorSources, selectorLayers, ...(selectedSkills === undefined ? {} : { selectedSkills }), ...(selectedExtensions === undefined ? {} : { selectedExtensions }), ...(unmatchedSkills === undefined ? {} : { unmatchedSkills }), ...(unmatchedExtensions === undefined ? {} : { unmatchedExtensions }), ...(unmatchedTools === undefined ? {} : { unmatchedTools }) };
+  const providerExtension = model === undefined ? undefined : providerExtensionFor(model.provider);
+  return { ...(name === undefined ? {} : { name }), ...(definition === undefined ? {} : { definition }), ...(model === undefined ? {} : { model }), ...(providerExtension === undefined ? {} : { providerExtension }), ...(selectedMcp === undefined ? {} : { selectedMcp }), ...(modelAliasName(requestedModel ?? "", aliases) && requestedModel ? { requestedModel } : {}), ...(tools === undefined ? {} : { tools }), prompt, overrideSystemPrompt, systemPrompt: { mode: overrideSystemPrompt ? "override" : "append", text: prompt }, ...(contextFiles === undefined ? {} : { contextFiles: [...contextFiles] }), ...(mergedSettings === undefined ? {} : { extensionSettings: mergedSettings }), selectorSources, selectorLayers, ...(selectedSkills === undefined ? {} : { selectedSkills }), ...(selectedExtensions === undefined ? {} : { selectedExtensions }), ...(unmatchedSkills === undefined ? {} : { unmatchedSkills }), ...(unmatchedExtensions === undefined ? {} : { unmatchedExtensions }), ...(unmatchedTools === undefined ? {} : { unmatchedTools }) };
 }

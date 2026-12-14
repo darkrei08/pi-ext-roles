@@ -3,6 +3,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { collectRoleContributions } from "./contributions.js";
 import { isPackagedFallbackRole, loadRole, resolveRole } from "./roles.js";
 import { composeRoleConfiguration, validateExtensionSettings } from "./settings.js";
+import { defaultModelFitSnapshotPath } from "./model-fit-snapshot.js";
 import { RoleError, type AgentResourceSelectorSources, type ContextFileScope, type ExtensionSettings, type ModelSpec } from "./types.js";
 import { fail, mergeExtensionSettings, object } from "./utils.js";
 
@@ -90,12 +91,14 @@ export function registerWorkflowRoles(api: Pick<ExtensionAPI, "events">, registr
     // Packaged fallback roles stay model-free; only workflow consumers default them to a present `<role>-model` alias.
     const builtinAlias = options.model === undefined && definition?.model === undefined && isPackagedFallbackRole(definition)
       && Object.hasOwn(modelAliases, `${options.role}-model`) ? `${options.role}-model` : undefined;
+    const modelFitSnapshot = composed.settings.effective.modelFitSnapshot;
     const resolved = resolveRole(options.role, {
       cwd: context.cwd, agentDir: context.agentDir, projectTrusted: context.projectTrusted,
       ...(definition === undefined ? {} : { definition }),
       useSharedSettings: false, selectorSources: composed.selectorSources, modelAliases,
+      ...(modelFitSnapshot === undefined ? {} : { modelFitSnapshotPath: modelFitSnapshot.path ?? defaultModelFitSnapshotPath(context.agentDir), ...(modelFitSnapshot.ttlMs === undefined ? {} : { modelFitSnapshotTtlMs: modelFitSnapshot.ttlMs }) }),
       rootModel: context.defaults.model, knownModels: context.knownModels, availableModels: context.availableModels,
-      resources: context.capabilities, model: options.model ?? builtinAlias, tools: options.tools, skills: options.skills, extensions: options.extensions, mcp: options.mcp,
+      resources: context.capabilities, model: options.model, modelFallback: builtinAlias, tools: options.tools, skills: options.skills, extensions: options.extensions, mcp: options.mcp,
       contextFiles: options.contextFiles,
     });
     if (resolved.overrideSystemPrompt && options.systemPrompt !== undefined) {
@@ -106,11 +109,14 @@ export function registerWorkflowRoles(api: Pick<ExtensionAPI, "events">, registr
     const aliasInheritsRoot = builtinAlias !== undefined && resolved.model?.thinking === undefined
       && resolved.model?.provider === root.provider && resolved.model.model === root.model;
     const model = aliasInheritsRoot ? root : resolved.model;
-    const explicitModel = options.model !== undefined || resolved.definition?.model !== undefined || (builtinAlias !== undefined && !aliasInheritsRoot);
+    const explicitModel = options.model !== undefined || resolved.definition?.model !== undefined || (builtinAlias !== undefined && !aliasInheritsRoot) || modelFitSnapshot !== undefined;
     if (model && (model.thinking !== undefined || explicitModel)) {
       configuration.model = `${model.provider}/${model.model}${model.thinking ? `:${model.thinking}` : ""}`;
     }
     for (const kind of ["tools", "skills", "extensions"] as const) configuration[kind] = resolved.selectorLayers[kind].flatMap(layer => layer ?? []);
+    // Conditional provider inclusion: append the authorized provider-registration
+    // pattern last so it survives the call layer's !* reset in PEW selection.
+    if (resolved.providerExtension !== undefined) configuration.extensions = [...configuration.extensions, resolved.providerExtension];
     if (resolved.contextFiles !== undefined) configuration.contextFiles = [...resolved.contextFiles];
     // Workflow parity: a trusted project extensionSettings map replaces the whole global map; later layers overlay namespaces.
     const shared = composed.settings;

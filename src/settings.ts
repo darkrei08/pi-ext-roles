@@ -62,13 +62,21 @@ export function loadSettings(path = roleSettingsPath()): Readonly<RoleSettings> 
   try { raw = JSON.parse(readFileSync(path, "utf8")); }
   catch (error) { if (isNodeError(error, "ENOENT")) return Object.freeze({}); fail("INVALID_SETTINGS", `${path}: ${errorText(error)}`); }
   if (!object(raw)) fail("INVALID_SETTINGS", `${path} must be an object`);
-  for (const key of Object.keys(raw)) if (!["modelAliases", "tools", "skills", "extensions", "mcp", "extensionSettings"].includes(key)) fail("INVALID_SETTINGS", `${path}: unknown setting ${key}`);
+  for (const key of Object.keys(raw)) if (!["modelAliases", "tools", "skills", "extensions", "mcp", "extensionSettings", "modelFitSnapshot"].includes(key)) fail("INVALID_SETTINGS", `${path}: unknown setting ${key}`);
   const result: RoleSettings = {};
   for (const kind of ["tools", "skills", "extensions", "mcp"] as const) {
     const selectors = validateSelectorList(raw[kind], path, kind);
     if (selectors !== undefined) result[kind] = selectors;
   }
   if (raw.modelAliases !== undefined) result.modelAliases = validateModelAliases(raw.modelAliases, path);
+  if (raw.modelFitSnapshot !== undefined) {
+    if (!object(raw.modelFitSnapshot)) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot must be an object`);
+    const mf = raw.modelFitSnapshot;
+    for (const key of Object.keys(mf)) if (!["path", "ttlMs"].includes(key)) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot: unknown setting ${key}`);
+    if (mf.path !== undefined && (typeof mf.path !== "string" || !mf.path.trim())) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot.path must be a non-empty string`);
+    if (mf.ttlMs !== undefined && (typeof mf.ttlMs !== "number" || !Number.isFinite(mf.ttlMs) || mf.ttlMs <= 0)) fail("INVALID_SETTINGS", `${path}.modelFitSnapshot.ttlMs must be a positive number`);
+    result.modelFitSnapshot = Object.freeze({ ...(typeof mf.path === "string" ? { path: mf.path } : {}), ...(typeof mf.ttlMs === "number" ? { ttlMs: mf.ttlMs } : {}) });
+  }
   const extensionSettings = validateExtensionSettings(raw.extensionSettings, path);
   if (extensionSettings !== undefined) result.extensionSettings = extensionSettings;
   return deepFreeze(result);
@@ -81,7 +89,7 @@ export function resolveRoleSettings(cwd: string, projectTrusted: boolean, global
   const effective: RoleSettings = { ...global, ...project };
   for (const kind of ["skills", "extensions", "tools", "mcp"] as const) if (global[kind] !== undefined || project[kind] !== undefined) effective[kind] = [...(global[kind] ?? []), ...(project[kind] ?? [])];
   effective.extensionSettings = mergeExtensionSettings(global.extensionSettings, project.extensionSettings);
-  const sources = Object.fromEntries(["modelAliases", "skills", "extensions", "tools", "mcp", "extensionSettings"].map(key => [key, has(key as keyof RoleSettings) ? projectSettingsPath : globalSettingsPath]));
+  const sources = Object.fromEntries(["modelAliases", "skills", "extensions", "tools", "mcp", "extensionSettings", "modelFitSnapshot"].map(key => [key, has(key as keyof RoleSettings) ? projectSettingsPath : globalSettingsPath]));
   return { globalSettingsPath, projectSettingsPath, projectTrusted, global, project, effective: deepFreeze(effective), sources };
 }
 function selectors(settings: RoleSettings): AgentResourceSelectors {
