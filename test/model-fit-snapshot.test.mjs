@@ -75,12 +75,17 @@ test('verifier and developer roles resolve from the same snapshot', t => {
 test('real producer preflight shape derives role selections via role-groups', t => {
   const f = fixture(t);
   const groupsPath = put(join(f.dir, 'pi-ha-role-groups.json'), JSON.stringify({ roleGroups: { reviewer: 'control', verifier: 'control', developer: 'authoring' } }));
-  const producer = { version: 1, generatedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(), probe: { status: 'ok' }, providers: [], models: [], matrix: { control: { name: 'control', state: 'ready', selected: { route: 'cliproxyapi/gpt-5.6-luna:high', id: 'cliproxyapi/gpt-5.6-luna', provider: 'cliproxyapi', model: 'gpt-5.6-luna', effort: 'high', state: 'reachable' }, entries: [] }, authoring: { name: 'authoring', state: 'blocked', selected: null, entries: [] } } };
+  const producer = { version: 1, generatedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(), probe: { status: 'ok' }, providers: [], models: [], matrix: { control: { name: 'control', state: 'ready', selected: { route: 'cliproxyapi/gpt-5.6-luna:high', id: 'cliproxyapi/gpt-5.6-luna', provider: 'cliproxyapi', model: 'gpt-5.6-luna', effort: 'high', entitlement: 'INCLUDED', state: 'reachable' }, entries: [] }, authoring: { name: 'authoring', state: 'blocked', selected: null, entries: [] } } };
   const path = put(join(f.dir, 'preflight.json'), JSON.stringify(producer));
   const reviewer = resolveRole('reviewer', base(f, { modelFitSnapshotPath: path, modelFitSnapshotRoleGroupsPath: groupsPath }));
   assert.deepEqual(reviewer.model, { provider: 'cliproxyapi', model: 'gpt-5.6-luna', thinking: 'high' });
   assert.equal(reviewer.providerExtension, '**/pi-cliproxyapi-provider/extensions/index.ts');
   assert.throws(() => resolveRole('developer', base(f, { modelFitSnapshotPath: path, modelFitSnapshotRoleGroupsPath: groupsPath })), e => e.code === 'CONFIG_ERROR' && /ineligible/.test(e.message));
+  // Reachability without a producer entitlement verdict fails closed.
+  const noEntitlement = put(join(f.dir, 'preflight-noent.json'), JSON.stringify({ ...producer, matrix: { control: { ...producer.matrix.control, selected: { ...producer.matrix.control.selected, entitlement: undefined } }, authoring: producer.matrix.authoring } }));
+  assert.throws(() => resolveRole('reviewer', base(f, { modelFitSnapshotPath: noEntitlement, modelFitSnapshotRoleGroupsPath: groupsPath })), e => e.code === 'CONFIG_ERROR' && /UNKNOWN entitlement/.test(e.message));
+  // Missing role-groups binding for a present producer snapshot fails closed.
+  assert.throws(() => resolveRole('reviewer', base(f, { modelFitSnapshotPath: path, modelFitSnapshotRoleGroupsPath: join(f.dir, 'absent-groups.json') })), e => e.code === 'CONFIG_ERROR' && /role-groups/.test(e.message));
 });
 
 test('settings accept modelFitSnapshot and reject unknown subkeys', t => {

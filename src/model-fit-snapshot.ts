@@ -59,19 +59,28 @@ function isProducerSnapshot(raw: Record<string, unknown>): boolean {
  * entries therefore carry no entitlement claim.
  */
 function deriveRolesFromProducer(raw: ProducerSnapshotShape, path: string, roleGroupsPath: string): Record<string, ModelFitRoleSelection> {
-  let roleGroups: Record<string, unknown> = {};
+  let roleGroups: Record<string, unknown>;
   try {
     const parsed: unknown = JSON.parse(readFileSync(roleGroupsPath, "utf8"));
-    if (object(parsed) && object(parsed.roleGroups)) roleGroups = parsed.roleGroups;
-  } catch { /* absent role-groups file: no role entries derive */ }
+    if (!object(parsed) || !object(parsed.roleGroups)) fail("INVALID_SETTINGS", `${roleGroupsPath}: role-groups file must carry a roleGroups object`);
+    roleGroups = parsed.roleGroups;
+  } catch (error) {
+    // A present producer snapshot with a missing/broken binding must fail
+    // closed, not silently derive zero roles and fall back to static aliases.
+    if (isNodeError(error, "ENOENT")) fail("CONFIG_ERROR", `${roleGroupsPath}: role-groups file is required to consume a producer snapshot; falling back to static aliases is refused`);
+    throw error;
+  }
   const roles: Record<string, ModelFitRoleSelection> = {};
   for (const [role, groupId] of Object.entries(roleGroups)) {
     if (typeof groupId !== "string") continue;
     const group = raw.matrix[groupId];
-    if (!object(group)) continue;
+    if (!object(group)) fail("INVALID_SETTINGS", `${path}: producer snapshot matrix group ${groupId} must be an object`);
     const selected = object(group.selected) ? group.selected : undefined;
     if (group.state === "ready" && selected && typeof selected.provider === "string" && selected.provider && typeof selected.model === "string" && selected.model) {
-      roles[role] = { provider: selected.provider, model: selected.model, ...(typeof selected.effort === "string" ? { effort: selected.effort } : {}), eligible: true };
+      // Reachability is not entitlement: only a producer-emitted string
+      // verdict counts; otherwise entitlement stays UNKNOWN and the
+      // consumer fails closed at resolution time.
+      roles[role] = { provider: selected.provider, model: selected.model, ...(typeof selected.effort === "string" ? { effort: selected.effort } : {}), eligible: true, entitlement: typeof selected.entitlement === "string" && selected.entitlement ? selected.entitlement : "UNKNOWN" };
     } else {
       roles[role] = { provider: typeof selected?.provider === "string" ? selected.provider : "", model: typeof selected?.model === "string" ? selected.model : "", eligible: false, reason: `group ${groupId} state ${String(group.state)}` };
     }
@@ -93,6 +102,7 @@ function parseSnapshot(raw: unknown, path: string, roleGroupsPath: string): Mode
   const roles: Record<string, ModelFitRoleSelection> = {};
   for (const [role, entry] of Object.entries(raw.roles)) {
     if (!object(entry) || typeof entry.provider !== "string" || !entry.provider || typeof entry.model !== "string" || !entry.model || typeof entry.eligible !== "boolean") fail("INVALID_SETTINGS", `${path}: model-fit snapshot role ${role} must carry provider, model, and eligible`);
+    for (const field of ["effort", "entitlement", "reason"] as const) if (entry[field] !== undefined && typeof entry[field] !== "string") fail("INVALID_SETTINGS", `${path}: model-fit snapshot role ${role}.${field} must be a string`);
     roles[role] = entry as unknown as ModelFitRoleSelection;
   }
   return { schemaVersion: MODEL_FIT_SNAPSHOT_SCHEMA_VERSION, generatedAt: raw.generatedAt, ...(typeof raw.ttlMs === "number" ? { ttlMs: raw.ttlMs } : {}), roles };

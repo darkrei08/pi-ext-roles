@@ -251,6 +251,7 @@ export interface ResolvedRole {
   selectedSkills?: readonly string[];
   selectedExtensions?: readonly string[];
   providerExtension?: string;
+  modelFromSnapshot?: boolean;
   unmatchedSkills?: readonly string[];
   unmatchedExtensions?: readonly string[];
   unmatchedTools?: readonly string[];
@@ -438,7 +439,7 @@ export function resolveRole(name: string | undefined, options: RoleResolutionOpt
   // Pi Model Fit snapshot outranks role-definition and fallback aliases but
   // never an explicit call model or modelOverride (ratified #380 precedence).
   // A present snapshot that is stale/malformed/ineligible fails closed here.
-  const snapshotModel = options.modelFitSnapshotPath === undefined || options.modelOverride !== undefined || options.model !== undefined || name === undefined ? undefined : snapshotModelForRole(loadModelFitSnapshot(options.modelFitSnapshotPath, options.modelFitSnapshotTtlMs, options.modelFitSnapshotRoleGroupsPath ?? join(getAgentDir(), "pi-ha-role-groups.json")), name, options.modelFitSnapshotPath);
+  const snapshotModel = options.modelFitSnapshotPath === undefined || options.modelOverride !== undefined || options.model !== undefined || name === undefined ? undefined : snapshotModelForRole(loadModelFitSnapshot(options.modelFitSnapshotPath, options.modelFitSnapshotTtlMs, options.modelFitSnapshotRoleGroupsPath ?? join(options.agentDir ?? getAgentDir(), "pi-ha-role-groups.json")), name, options.modelFitSnapshotPath);
   const requestedModel = options.model ?? snapshotModel ?? (definition?.model && definition.thinking && !definition.model.includes(":") ? `${definition.model}:${definition.thinking}` : definition?.model) ?? options.modelFallback;
   const modelRequest = requestedModel;
   const blockedAlias = requestedModel?.split(":", 1)[0];
@@ -459,5 +460,5 @@ export function resolveRole(name: string | undefined, options: RoleResolutionOpt
   const overrideSystemPrompt = options.overrideSystemPrompt ?? definition?.overrideSystemPrompt === true;
   const contextFiles = options.contextFiles ?? definition?.contextFiles;
   const providerExtension = model === undefined ? undefined : providerExtensionFor(model.provider);
-  return { ...(name === undefined ? {} : { name }), ...(definition === undefined ? {} : { definition }), ...(model === undefined ? {} : { model }), ...(providerExtension === undefined ? {} : { providerExtension }), ...(selectedMcp === undefined ? {} : { selectedMcp }), ...(modelAliasName(requestedModel ?? "", aliases) && requestedModel ? { requestedModel } : {}), ...(tools === undefined ? {} : { tools }), prompt, overrideSystemPrompt, systemPrompt: { mode: overrideSystemPrompt ? "override" : "append", text: prompt }, ...(contextFiles === undefined ? {} : { contextFiles: [...contextFiles] }), ...(mergedSettings === undefined ? {} : { extensionSettings: mergedSettings }), selectorSources, selectorLayers, ...(selectedSkills === undefined ? {} : { selectedSkills }), ...(selectedExtensions === undefined ? {} : { selectedExtensions }), ...(unmatchedSkills === undefined ? {} : { unmatchedSkills }), ...(unmatchedExtensions === undefined ? {} : { unmatchedExtensions }), ...(unmatchedTools === undefined ? {} : { unmatchedTools }) };
+  return { ...(name === undefined ? {} : { name }), ...(definition === undefined ? {} : { definition }), ...(model === undefined ? {} : { model }), ...(providerExtension === undefined ? {} : { providerExtension }), ...(snapshotModel === undefined ? {} : { modelFromSnapshot: true }), ...(selectedMcp === undefined ? {} : { selectedMcp }), ...(modelAliasName(requestedModel ?? "", aliases) && requestedModel ? { requestedModel } : {}), ...(tools === undefined ? {} : { tools }), prompt, overrideSystemPrompt, systemPrompt: { mode: overrideSystemPrompt ? "override" : "append", text: prompt }, ...(contextFiles === undefined ? {} : { contextFiles: [...contextFiles] }), ...(mergedSettings === undefined ? {} : { extensionSettings: mergedSettings }), selectorSources, selectorLayers, ...(selectedSkills === undefined ? {} : { selectedSkills }), ...(selectedExtensions === undefined ? {} : { selectedExtensions }), ...(unmatchedSkills === undefined ? {} : { unmatchedSkills }), ...(unmatchedExtensions === undefined ? {} : { unmatchedExtensions }), ...(unmatchedTools === undefined ? {} : { unmatchedTools }) };
 }

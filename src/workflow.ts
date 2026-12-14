@@ -97,7 +97,7 @@ export function registerWorkflowRoles(api: Pick<ExtensionAPI, "events">, registr
       cwd: context.cwd, agentDir: context.agentDir, projectTrusted: context.projectTrusted,
       ...(definition === undefined ? {} : { definition }),
       useSharedSettings: false, selectorSources: composed.selectorSources, modelAliases,
-      ...(modelFitSnapshot === undefined ? {} : { modelFitSnapshotPath: modelFitSnapshot.path ?? defaultModelFitSnapshotPath(context.agentDir), ...(modelFitSnapshot.ttlMs === undefined ? {} : { modelFitSnapshotTtlMs: modelFitSnapshot.ttlMs }), ...(modelFitSnapshot.roleGroupsPath === undefined ? {} : { modelFitSnapshotRoleGroupsPath: isAbsolute(modelFitSnapshot.roleGroupsPath) ? modelFitSnapshot.roleGroupsPath : join(context.agentDir, modelFitSnapshot.roleGroupsPath) }) }),
+      ...(modelFitSnapshot === undefined ? {} : { modelFitSnapshotPath: modelFitSnapshot.path === undefined ? defaultModelFitSnapshotPath(context.agentDir) : isAbsolute(modelFitSnapshot.path) ? modelFitSnapshot.path : join(context.agentDir, modelFitSnapshot.path), ...(modelFitSnapshot.ttlMs === undefined ? {} : { modelFitSnapshotTtlMs: modelFitSnapshot.ttlMs }), ...(modelFitSnapshot.roleGroupsPath === undefined ? { modelFitSnapshotRoleGroupsPath: join(context.agentDir, "pi-ha-role-groups.json") } : { modelFitSnapshotRoleGroupsPath: isAbsolute(modelFitSnapshot.roleGroupsPath) ? modelFitSnapshot.roleGroupsPath : join(context.agentDir, modelFitSnapshot.roleGroupsPath) }) }),
       rootModel: context.defaults.model, knownModels: context.knownModels, availableModels: context.availableModels,
       resources: context.capabilities, model: options.model, modelFallback: builtinAlias, tools: options.tools, skills: options.skills, extensions: options.extensions, mcp: options.mcp,
       contextFiles: options.contextFiles,
@@ -110,7 +110,7 @@ export function registerWorkflowRoles(api: Pick<ExtensionAPI, "events">, registr
     const aliasInheritsRoot = builtinAlias !== undefined && resolved.model?.thinking === undefined
       && resolved.model?.provider === root.provider && resolved.model.model === root.model;
     const model = aliasInheritsRoot ? root : resolved.model;
-    const explicitModel = options.model !== undefined || resolved.definition?.model !== undefined || (builtinAlias !== undefined && !aliasInheritsRoot) || modelFitSnapshot !== undefined;
+    const explicitModel = options.model !== undefined || resolved.definition?.model !== undefined || (builtinAlias !== undefined && !aliasInheritsRoot) || resolved.modelFromSnapshot === true;
     if (model && (model.thinking !== undefined || explicitModel)) {
       configuration.model = `${model.provider}/${model.model}${model.thinking ? `:${model.thinking}` : ""}`;
     }
