@@ -1,0 +1,163 @@
+{
+  "generated_at": "2026-12-16T15:42:56Z",
+  "generator": "emergency consolidation mission",
+  "repository": {
+    "name": "pi-ext-roles",
+    "package": "@piewf/pi-ext-roles",
+    "version": "0.2.1",
+    "license": "MIT",
+    "visibility": "public",
+    "fork_of": "vekexasia/pi-ext-roles",
+    "integration_branch": "dev",
+    "release_branch": "main",
+    "remotes": {
+      "origin": "https://github.com/darkrei08/pi-ext-roles.git",
+      "upstream": "https://github.com/vekexasia/pi-ext-roles.git"
+    }
+  },
+  "refs_at_handoff": {
+    "origin/dev": "ecb1ab69a63a0140e5de539a7786e185078b859a",
+    "origin/main": "d5b5783532fdb2762fea3e1b0072bb5aa7675279",
+    "upstream/main": "a7ab192ebca06131724523a58b5d19a6f929daac",
+    "dev_after_merge": "the merge commit of the pull request that introduced this manifest; resolve with: git ls-remote origin refs/heads/dev"
+  },
+  "recovery_branches": [
+    {
+      "branch": "prestaged/recovery/worktree-main-dirty-20261216-154256",
+      "sha": "024c9c62a13a312628e1a9226c48e07b2104a876",
+      "base": "ee7d7a9e56cdf816c0bc3d431e1bc5087d306ee8",
+      "workstream": "uncommitted state of the primary checkout",
+      "contents": [
+        "odd/pi-ecosystem-capability-audit/audit.md (modified, local path correction)",
+        "odd/tasks/role-mcp-scoping.md (untracked, 73 lines)"
+      ],
+      "pushed": true,
+      "merge": "do not merge; record only"
+    },
+    {
+      "branch": "prestaged/recovery/stash-role-test-adjustment-20261216-154256",
+      "sha": "eb576a62c1262729e25546e90a084ca2e52df242",
+      "base": "bacbebb997aff8fdc2f986da60d63751da3a0963",
+      "workstream": "git stash replay",
+      "contents": ["test/core.test.mjs (5 insertions, 30 deletions)"],
+      "original_stash": "stash@{0} ae3f8169755141aa30ef47be8756f80a0585f7e3 (on feat/roles-security-qa: role-test-adjustment)",
+      "pushed": true,
+      "merge": "do not merge; superseded by dev test suite"
+    },
+    {
+      "branch": "prestaged/recovery/role-mcp-scoping-20261216-154256",
+      "sha": "d292d4428ab78774a19581f96e2fcf94157cbc15",
+      "base": "a7ab192ebca06131724523a58b5d19a6f929daac",
+      "workstream": "local-only commit on feat/role-mcp-scoping",
+      "contents": ["feat(roles): scope MCP tools per role"],
+      "pushed": true,
+      "merge": "do not merge; origin/dev already ships the same capability"
+    }
+  ],
+  "branches": [
+    { "name": "dev", "sha": "ecb1ab6", "status": "integration baseline, gates green" },
+    { "name": "main", "sha": "d5b5783", "status": "release branch" },
+    { "name": "chore/purge-tests-and-fix-help", "sha": "bd64c37", "status": "unmerged, preserved on origin" },
+    { "name": "chore/toolchain-npm12-normalisation", "sha": "68ef02b", "status": "unmerged, preserved on origin" },
+    { "name": "docs/archify-readme-description", "sha": "1b4e3ab", "status": "merged into dev via PR #5" },
+    { "name": "feat/agent-engineering-roles-audit", "sha": "be164ae", "status": "unmerged docs commit, preserved on origin" },
+    { "name": "feat/compact-role-prompts", "sha": "8fd90db", "status": "merged into dev via PR #3" },
+    { "name": "feat/compact-role-prompts-upstream", "sha": "68c8a3d", "status": "open upstream PR #4" },
+    { "name": "feat/companion-sidebar-rule", "sha": "022963d", "status": "open origin PR #2, unmerged" },
+    { "name": "feat/consumer-managed-strictness", "sha": "24dd2e4", "status": "merged into dev via PR #9" },
+    { "name": "feat/model-fit-snapshot", "sha": "4a4df5c", "status": "merged into dev via PR #8" },
+    { "name": "feat/researcher-evidence-contract", "sha": "7d957f8", "status": "superseded by feat/compact-role-prompts" },
+    { "name": "feat/role-diagnostics", "sha": "8ad6cfe", "status": "unmerged, preserved on origin" },
+    { "name": "feat/role-mcp-scoping", "sha": "c5c5da0", "status": "merged into dev via ace304b; open upstream PR #2" },
+    { "name": "feat/roles-security-qa", "sha": "eabaef3", "status": "content merged into dev via 634f8bc; open upstream PR #5" },
+    { "name": "fix/starter-developer-tools", "sha": "7931e85", "status": "merged into main via PR #7" }
+  ],
+  "tags": {
+    "local_and_upstream": ["v0.1.0", "v0.1.1", "v0.1.2", "v0.1.3", "v0.2.0", "v0.2.1"],
+    "on_origin": "none: recover tags from upstream"
+  },
+  "worktrees": [
+    { "path": "/root/git/fork/vekexasia/pi-ext-roles", "branch": "main", "head": "ee7d7a9", "state": "dirty at handoff, preserved by recovery branch" },
+    { "path": "/root/.herdr/worktrees/pi-ext-roles/archify-readme", "branch": "docs/archify-readme-description", "head": "1b4e3ab", "state": "clean" },
+    { "path": "/root/.herdr/worktrees/pi-ext-roles/dev", "branch": "feat/compact-role-prompts", "head": "8fd90db", "state": "clean" },
+    { "path": "/root/.herdr/worktrees/pi-ext-roles/feat-agent-engineering-roles-audit", "branch": "feat/agent-engineering-roles-audit", "head": "be164ae", "state": "clean" },
+    { "path": "/root/.herdr/worktrees/pi-ext-roles/feat-researcher-evidence-contract", "branch": "feat/researcher-evidence-contract", "head": "7d957f8", "state": "clean" },
+    { "path": "/root/.herdr/worktrees/pi-ext-roles/worktree-emergency", "branch": "worktree/emergency", "head": "ee7d7a9", "state": "clean" },
+    { "path": "/root/.herdr/worktrees/pi-ext-roles/worktree-lucky-valley-bdfc", "branch": "worktree/lucky-valley-bdfc", "head": "ee7d7a9", "state": "clean" },
+    { "path": "/root/.herdr/worktrees/pi-ext-roles/worktree-sync", "branch": "worktree/sync", "head": "81180b1", "state": "clean" },
+    { "path": "/root/.pi/workflows/.../worktrees/690493b2bac09422", "branch": "pi-extensible-workflows/ee9d5345-7481-4882-97b1-458e7bf9d1ec/690493b2bac09422", "head": "ee7d7a9", "state": "clean, ephemeral" },
+    { "path": "/root/.pi/workflows/.../worktrees/50f979251ed4eb69", "branch": "pi-extensible-workflows/687faf2d-d03e-4ec3-8375-337b5791d46a/50f979251ed4eb69", "head": "ee7d7a9", "state": "clean, ephemeral" },
+    { "path": "/root/.pi/workflows/.../worktrees/b13cdb38ccfcefdb", "branch": "pi-extensible-workflows/687faf2d-d03e-4ec3-8375-337b5791d46a/b13cdb38ccfcefdb", "head": "ee7d7a9", "state": "clean, ephemeral" },
+    { "path": "/root/.pi/workflows/.../worktrees/f488d9d62896f080", "branch": "pi-extensible-workflows/687faf2d-d03e-4ec3-8375-337b5791d46a/f488d9d62896f080", "head": "ee7d7a9", "state": "clean, ephemeral" },
+    { "path": "/tmp/pi-roles-143", "branch": "fix/starter-developer-tools", "head": "7931e85", "state": "clean, merged into main" },
+    { "path": "/tmp/pi-ext-roles-pr", "branch": "feat/roles-security-qa", "head": "eabaef3", "state": "directory already removed; branch preserved on origin" }
+  ],
+  "stashes": [
+    { "ref": "stash@{0}", "sha": "ae3f8169755141aa30ef47be8756f80a0585f7e3", "message": "On feat/roles-security-qa: role-test-adjustment", "preserved_as": "prestaged/recovery/stash-role-test-adjustment-20261216-154256" }
+  ],
+  "unreachable_reflog_commits": [],
+  "pull_requests": {
+    "origin": {
+      "merged": [1, 3, 4, 5, 6, 7, 8, 9],
+      "open": [2],
+      "open_detail": "feat/companion-sidebar-rule -> main, docs-only, since 2026-11-07"
+    },
+    "upstream": {
+      "merged": [1],
+      "open": [2, 3, 4, 5, 6]
+    }
+  },
+  "issues": {
+    "origin": "issues disabled",
+    "upstream": "0 issues",
+    "tracker_consequence": "no remote map or tickets possible; tracking kept in .wayfinder/map.md (local-markdown tracker)"
+  },
+  "verification": {
+    "host": "Debian GNU/Linux 13 (trixie), x86_64",
+    "toolchain": { "git": "2.47.3", "node": "v22.23.4", "npm": "12.2.3", "python3": "3.13.5", "pi": "1.10.0", "gh": "2.46.0", "gga": "v2.10.1", "herdr": "0.9.5" },
+    "gates": [
+      { "gate": "npm run check", "where": "worktree at origin/dev ecb1ab6", "result": "PASS", "detail": "tsc --noEmit clean, build ok, 88 tests, 88 pass, 0 fail" },
+      { "gate": "npm run test:package", "where": "worktree at origin/dev ecb1ab6", "result": "PASS" },
+      { "gate": "npm run test:terminal", "where": "worktree at origin/dev ecb1ab6", "result": "PASS", "detail": "3 runs, exit 0" },
+      { "gate": "npm run check", "where": "fresh clone of origin dev", "result": "PASS", "detail": "88/88" },
+      { "gate": "npm run test:package", "where": "fresh clone of origin dev", "result": "PASS" },
+      { "gate": "npm run test:terminal", "where": "fresh clone of origin dev", "result": "PASS" },
+      { "gate": "dependency installation", "where": "fresh clone", "result": "BLOCKED", "detail": "local agent policy refuses mutating npm commands; node_modules seeded from a package-lock.json-identical install (sha256 165685300d04f7d8310815a52e720b4212d65b5c801f41794f22474efb57a1c4)" },
+      { "gate": "secret scan", "where": "tracked files, dirty tree, stash, recovery commit", "result": "PASS", "detail": "no credential-shaped matches" },
+      { "gate": "Windows and macOS", "where": "n/a", "result": "NOT RUN", "detail": "Linux host only" }
+    ]
+  },
+  "backup": {
+    "primary": "GitHub origin (darkrei08/pi-ext-roles): every preserved commit and branch is a pushed ref",
+    "secondary": "none; no secure off-GitHub destination was available, so nothing depends on the old machine",
+    "git_bundle": "not produced: the only copy would have stayed on the failing server, which does not count as a backup",
+    "secrets_published": "none; no environment file, key, token or credential was committed"
+  },
+  "known_gaps": [
+    "feat/role-mcp-scoping local commit d292d44 duplicates a capability already on dev in a different implementation",
+    "upstream PR #2 (feat/companion-sidebar-rule) has been open and unmerged since 2026-11-07",
+    "odd/pi-ecosystem-capability-audit/audit.md documents absolute paths from the old machine",
+    "workflow-adapter propagation of MCP exclusions is documented as a limitation, not proven by tests",
+    "origin has issues disabled, so no GitHub-based map or ticket can exist"
+  ],
+  "machine_local_dependencies": [
+    "node_modules (reinstall from package-lock.json)",
+    "dist (generated by npm run build)",
+    ".git/hooks/pre-commit (Guardian Angel; git hooks are never cloned)",
+    ".gga symlink into the dotfiles repository",
+    "agents/gga-pi symlink into the dotfiles repository",
+    ".atl/skill-registry.md generated skill index",
+    "pi binary 1.10.0 on PATH (needed by test:terminal and native transport)",
+    "~/.pi/agent/settings.json git: package entry for this fork",
+    "Guardian Angel provider credentials",
+    "GitHub CLI authentication for origin and upstream"
+  ],
+  "resume_commands": [
+    "git clone https://github.com/darkrei08/pi-ext-roles.git pi-ext-roles",
+    "cd pi-ext-roles && git switch dev",
+    "npm install",
+    "npm run check",
+    "npm run test:package",
+    "npm run test:terminal"
+  ]
+}
