@@ -128,6 +128,11 @@ unauthenticated Gemini and Cursor). The review was therefore run with an
 from `pi --list-models` that the router serves, and set it with `GGA_PROVIDER` if the
 default profile model stays silent.
 
+Tool limitation worth knowing: Guardian Angel only reviews files it sees as added or
+modified, so a rename-only commit reports "no matching files staged" and passes without
+review. This record was reviewed at its original path in `36371b7`; the move to
+`odd/migration-20261216/` is the only change it could not see.
+
 ## Known defects, limitations and open blockers
 
 1. `feat/role-mcp-scoping` has a local commit (`d292d44`) whose feature already exists on
