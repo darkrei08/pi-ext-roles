@@ -5,7 +5,7 @@ Local-markdown fallback for the Wayfinder map. The tracker path is unavailable:
 is not ours to populate. No map issue, child issue or native blocking edge can exist.
 Tickets are therefore listed inline with `wayfinder:<type>` labels and their blocking
 edge written as text. This file is the tracker until a repository with issues enabled
-takes over.
+takes over. The map lives at `odd/migration-20261216/wayfinder-map.md`.
 
 ## Destination
 
@@ -36,7 +36,7 @@ record of what is still undecided.
 ## Open tickets
 
 1. `wayfinder:grilling` — Does work tracking move to a repository whose issues are
-   enabled, or does `.wayfinder/` stay the tracker? Blocks ticket 2.
+   enabled, or does `odd/migration-20261216/` stay the tracker? Blocks ticket 2.
 2. `wayfinder:task` — Run the dependency install gate on the new machine with a real
    `npm install`, then re-run `check`, `test:package`, `test:terminal`. Blocked by 1 only
    in the sense of where the result is recorded.
